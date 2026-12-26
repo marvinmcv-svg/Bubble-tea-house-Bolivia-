@@ -346,7 +346,7 @@ fieldset:disabled label { cursor: not-allowed; }
   .is-open .nav-cta { display: flex; order: 4; width: calc(100% - 12px); margin: 6px 0 6px 6px; }
   .hero { min-height: 600px; }
   .hero-word { top: 30%; font-size: min(calc(94vw / var(--em)), 36svh); }
-  .hero-slot { width: 66vw; height: 48svh; top: 36.5%; }
+  .hero-slot { width: 70vw; height: auto; top: 78px; bottom: 306px; translate: -50% 0; }
   .hero-has { display: none; }
   .hero-copy { left: 18px; right: 18px; width: auto; bottom: 104px; }
   .hero-copy h2 { font-size: clamp(2.2rem, 10.5vw, 3rem); }
