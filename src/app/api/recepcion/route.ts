@@ -32,7 +32,7 @@ function limited(ip: string) {
 }
 
 export async function POST(req: Request) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
+  const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
   if (limited(ip)) return Response.json({ error: "limite" }, { status: 429 });
 
   const body = Body.safeParse(await req.json().catch(() => null));

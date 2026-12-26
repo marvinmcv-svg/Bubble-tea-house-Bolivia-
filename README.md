@@ -33,6 +33,15 @@ Sin clave responde con un motor local de reglas. Con `ANTHROPIC_API_KEY` definid
 
 No hay base de datos. El sitio arma el mensaje y abre WhatsApp; el equipo confirma desde ahí.
 
-## Publicar
+## Publicar en Cloudflare
 
-Funciona en Vercel sin configuración. Variables: `NEXT_PUBLIC_SITE_URL` (dominio final) y `ANTHROPIC_API_KEY`.
+El sitio corre en Cloudflare Workers con [vinext](https://github.com/cloudflare/vinext). La configuración está en `cloudflare.config.ts` y `vite.config.ts`.
+
+```bash
+npx cf auth login
+NEXT_PUBLIC_SITE_URL=https://bubble-tea-house.marvinmcv.workers.dev npm run deploy:vinext
+```
+
+Al sumar un dominio propio, cambiá `NEXT_PUBLIC_SITE_URL` y volvé a publicar: de ahí salen el sitemap y las tarjetas al compartir. `ANTHROPIC_API_KEY` se carga como secreto del Worker `bubble-tea-house` en el panel de Cloudflare.
+
+`npm run build:vinext` y `npm run start:vinext` prueban en local el mismo entorno de Cloudflare.
