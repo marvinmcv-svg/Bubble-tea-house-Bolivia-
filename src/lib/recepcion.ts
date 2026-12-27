@@ -46,11 +46,11 @@ export function localReply(messages: { role: string; content: string }[], now = 
   if (has("alerg", "celiac", "gluten", "vegan", "lactosa", "diabet"))
     return { reply: "Tenemos leche de coco, almendra, soya y deslactosada, y podés pedir sin azúcar o con estevia. Si es por una alergia o celiaquía, confirmalo con el equipo antes de pedir.", whatsapp: `Hola, tengo una consulta sobre ingredientes: ${raw}` };
   if (has("reserv", "mesa", "cumple", "evento", "fiesta"))
-    return { reply: "¡Qué lindo plan! Decime por WhatsApp el día, la hora, cuántos van y a nombre de quién, y el equipo te lo confirma. También podés armarlo en la sección Pedir y reservar.", whatsapp: `Hola, quiero hacer una reserva. ${raw}` };
+    return { reply: "¡Qué lindo plan! Decime por WhatsApp el día, la hora, cuántos van y a nombre de quién, y el equipo te lo confirma. También podés armarlo en la página Pedir o reservar.", whatsapp: `Hola, quiero hacer una reserva. ${raw}` };
   if (has("hora", "abiert", "abren", "cierran", "cerrado", "lunes"))
     return { reply: `Atendemos de martes a domingo, de ${site.hours.open}:00 a ${site.hours.close}:00. Los lunes descansamos. ${openStatus(now).label}.`, whatsapp: null };
   if (has("donde", "direccion", "ubica", "llegar", "sucursal", "mapa"))
-    return { reply: `Estamos en ${site.address}, en Santa Cruz de la Sierra. Más abajo en la página tenés el botón Cómo llegar.`, whatsapp: null };
+    return { reply: `Estamos en ${site.address}, en Santa Cruz de la Sierra. En la página Visitanos tenés el botón Cómo llegar.`, whatsapp: null };
   if (has("delivery", "envio", "envian", "domicilio", "pedidosya"))
     return { reply: "Nos encontrás en PedidosYa, y si preferís recoger, armamos tu pedido por WhatsApp.", whatsapp: "Hola, quiero consultar por delivery." };
   if (has("persona", "humano", "whatsapp", "telefono", "llamar"))

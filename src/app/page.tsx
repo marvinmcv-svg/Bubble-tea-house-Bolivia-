@@ -1,24 +1,23 @@
 import Anatomy from "@/components/Anatomy";
-import Builder from "@/components/Builder";
-import Carta from "@/components/Carta";
+import BuilderTeaser from "@/components/BuilderTeaser";
+import CartaTeaser from "@/components/CartaTeaser";
 import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
 import Momentos from "@/components/Momentos";
-import Pedir from "@/components/Pedir";
-import Shell from "@/components/Shell";
+import PedirTeaser from "@/components/PedirTeaser";
 import Visita from "@/components/Visita";
 
 export default function Page() {
   return (
-    <Shell>
+    <>
       <Hero />
       <Anatomy />
-      <Carta />
-      <Builder />
+      <CartaTeaser />
+      <BuilderTeaser />
       <Momentos />
-      <Pedir />
+      <PedirTeaser />
       <Visita />
       <Footer />
-    </Shell>
+    </>
   );
 }

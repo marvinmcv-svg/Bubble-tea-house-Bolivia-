@@ -21,3 +21,5 @@ export const Whatsapp = (p: P) => (
 export const Instagram = (p: P) => <S {...p}><rect x="3.500" y="3.500" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17 7v.01" /></S>;
 export const Tiktok = (p: P) => <S {...p}><path d="M14 4v10.500a4 4 0 11-4-4M14 4c.3 2.800 2.200 4.700 5 5" /></S>;
 export const Facebook = (p: P) => <S {...p}><path d="M14 21v-8h3l.5-3.500H14V7.500C14 6.400 14.600 6 15.700 6H17.500V3H15c-2.800 0-4.500 1.600-4.500 4.300v2.200H7.500V13h3v8" /></S>;
+export const Swipe = (p: P) => <S {...p}><path d="M7 8l-4 4 4 4M17 8l4 4-4 4M3 12h18" /></S>;
+export const Arrow = (p: P) => <S {...p}><path d="M4 12h16M14 6l6 6-6 6" /></S>;

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useStore } from "@/lib/store";
 import { waLink } from "@/lib/whatsapp";
 import { Close, Send, Whatsapp } from "./Icons";
@@ -18,6 +19,7 @@ const Face = () => (
 
 export default function Perla() {
   const { chat, setChat } = useStore();
+  const path = usePathname();
   const [mini, setMini] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([hello]);
   const [text, setText] = useState("");
@@ -38,11 +40,11 @@ export default function Perla() {
 
   useEffect(() => {
     const hero = document.getElementById("inicio");
-    if (!hero) return;
+    if (!hero) return setMini(true);
     const io = new IntersectionObserver(([e]) => setMini(!e.isIntersecting), { rootMargin: "0px 0px -50% 0px" });
     io.observe(hero);
     return () => io.disconnect();
-  }, []);
+  }, [path]);
 
   const close = () => { setChat(false); requestAnimationFrame(() => fab.current?.focus()); };
 

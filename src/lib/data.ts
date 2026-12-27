@@ -16,6 +16,9 @@ export const site = {
   hours: { closedDays: [1], open: 9, close: 21 },
 };
 
+/** Páginas del menú principal y del pie */
+export const pages = [["/carta", "Carta"], ["/arma-el-tuyo", "Armá el tuyo"], ["/nosotros", "La casa"], ["/visitanos", "Visitanos"]];
+
 export type Flavour = {
   id: string;
   name: string;
@@ -25,6 +28,9 @@ export type Flavour = {
   line: string;
   has: string[];
   price: number | null;
+  /** Título de la animación de llenado y sus capas, en orden de caída: primero lo de abajo de la columna */
+  fill: string;
+  layers: [string, string][];
   cup: string;
   /** Proporción ancho/alto del recorte */
   ratio: number;
@@ -40,6 +46,8 @@ export const flavours: Flavour[] = [
     id: "sandia", name: "Sandía & Coco", word: "SANDÍA", em: 2.82,
     line: "La frescura de la sandía con la cremosidad del coco. Para sobrevivir al calorcito cruceño.",
     has: ["Sandía", "Coco", "Bobas de la casa"], price: 39,
+    fill: "El verano, en capas",
+    layers: [["Coco cremoso", "La base suave y bien fría."], ["Sandía fresca", "Pura frescura para el calor."], ["Bobas de la casa", "Suaves, en caramelo de la casa."]],
     cup: "/img/cup-sandia.webp", ratio: 537 / 875, bg: "#ff8dab", glow: "#ffc3d1", ink: "#43061a", pearl: "#1d0f0c",
     props: [
       { src: "/img/fx-sandia.webp", ratio: 368 / 365, side: "l", y: -0.28, size: 0.36, rot: -0.12 },
@@ -50,6 +58,8 @@ export const flavours: Flavour[] = [
     id: "sagu-tropical", name: "Sagú Tropical", word: "TROPICAL", em: 3.58,
     line: "Trocitos y budín de mango en leche de coco, con popping de maracuyá que explota en cada sorbo.",
     has: ["Mango", "Gelatina de piña", "Sagú", "Popping de maracuyá"], price: 39,
+    fill: "Un postre tropical",
+    layers: [["Leche de coco y condensada", "La base cremosa que une todo."], ["Mango", "En trocitos, para morder."], ["Sagú", "Perlitas chiquitas y suaves."], ["Gelatina de piña", "Cubitos que tiemblan."], ["Popping de maracuyá", "El toque ácido que explota."], ["Budín de mango", "El toque de postre."]],
     cup: "/img/cup-tropical.webp", ratio: 742 / 1063, bg: "#137a3b", glow: "#35ad5a", ink: "#ffffff", pearl: "#ffb21a",
     props: [
       { src: "/img/fx-mango.webp", ratio: 515 / 420, side: "l", y: -0.33, size: 0.34, rot: -1.5 },
@@ -60,6 +70,8 @@ export const flavours: Flavour[] = [
     id: "acai", name: "Açaí & Leche Condensada", word: "AÇAÍ", em: 1.76,
     line: "Un sabor amazónico, cremoso y exótico, con popping de mora. Disponible por temporada.",
     has: ["Açaí", "Leche condensada", "Popping de mora"], price: 39,
+    fill: "Del Amazonas al vaso",
+    layers: [["Leche condensada", "Las vetas dulces del vaso."], ["Açaí", "Cremoso, frío y exótico."], ["Popping de mora", "Explota en cada sorbo."]],
     cup: "/img/cup-acai.webp", ratio: 566 / 927, bg: "#571a69", glow: "#8c3aa3", ink: "#ffffff", pearl: "#22081f",
     props: [
       { src: "/img/fx-mora.webp", ratio: 442 / 216, side: "l", y: -0.33, size: 0.22, rot: -1.5, flip: true, bleed: 0.6 },
@@ -70,6 +82,8 @@ export const flavours: Flavour[] = [
     id: "achachairu", name: "Achachairú", word: "ACHACHAIRÚ", em: 4.77,
     line: "La fruta más camba del verano, refrescante y frutal, con popping de maracuyá.",
     has: ["Achachairú", "Popping de maracuyá"], price: 39,
+    fill: "Camba hasta el fondo",
+    layers: [["Achachairú", "La fruta del verano cruceño."], ["Popping de maracuyá", "El toque ácido que explota."]],
     cup: "/img/cup-achachairu.webp", ratio: 541 / 922, bg: "#ffa21f", glow: "#ffd37a", ink: "#3a1700", pearl: "#ff7a00",
     props: [
       { src: "/img/fx-achachairu.webp", ratio: 292 / 441, side: "r", y: -0.02, size: 0.4, rot: 0.12, bleed: 0.6 },
@@ -80,6 +94,8 @@ export const flavours: Flavour[] = [
     id: "sagu-frutos", name: "Sagú Frutos Rojos", word: "FRUTOS", em: 2.87,
     line: "Trocitos y budín de frutilla, gelatina de frambuesa y popping de mora. Un postre para tomar.",
     has: ["Frutilla", "Gelatina de frambuesa", "Sagú", "Popping de mora"], price: null,
+    fill: "Un postre que se toma",
+    layers: [["Leche y leche condensada", "La base cremosa que une todo."], ["Frutilla fresca", "En trocitos, para morder."], ["Sagú", "Perlitas chiquitas y suaves."], ["Gelatina de frambuesa", "Cubitos que tiemblan."], ["Popping de mora", "Explotan en cada sorbo."], ["Budín de frutilla con leche", "El toque de postre."]],
     cup: "/img/cup-frutos.webp", ratio: 724 / 1064, bg: "#b0122f", glow: "#e2405c", ink: "#ffffff", pearl: "#3a0716",
     props: [
       { src: "/img/fx-frutos.webp", ratio: 460 / 420, side: "l", y: -0.34, size: 0.34, rot: -1.5 },
@@ -90,6 +106,8 @@ export const flavours: Flavour[] = [
     id: "sagu-choco", name: "Sagú Chocomanjar", word: "CHOCO", em: 2.42,
     line: "Budín de chocolate y de dulce de leche, sagú y popping de café que explota en cada sorbo.",
     has: ["Chocolate", "Dulce de leche", "Sagú", "Popping de café"], price: null,
+    fill: "Chocolate con pajita",
+    layers: [["Leche y leche condensada", "La base cremosa que une todo."], ["Sagú", "Perlitas chiquitas y suaves."], ["Popping de café", "Explota en cada sorbo."], ["Budín de dulce de leche", "Suave y bien nuestro."], ["Budín de chocolate", "El toque de postre."]],
     cup: "/img/cup-chocomanjar.webp", ratio: 716 / 1066, bg: "#4b2213", glow: "#8d4a29", ink: "#ffffff", pearl: "#160a06",
     props: [
       { src: "/img/fx-choco.webp", ratio: 432 / 420, side: "r", y: -0.34, size: 0.34, rot: 0.03, bleed: 0.55 },
@@ -161,6 +179,9 @@ export const menu: MenuTab[] = [
     ],
   },
 ];
+
+export const countOf = (t: MenuTab) => t.groups.reduce((a, g) => a + g.items.length, 0);
+export const menuTotal = menu.reduce((a, t) => a + countOf(t), 0);
 
 export type Choice = { id: string; n: string; plus?: number };
 export type Base = Choice & { p: number; low: string; high: string };

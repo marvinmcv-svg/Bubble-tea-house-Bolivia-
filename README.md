@@ -1,6 +1,17 @@
 # Bubble Tea House
 
-Sitio web de Bubble Tea House, Santa Cruz de la Sierra: portada 3D con los sabores de temporada, carta, armador de bebidas, pedidos y reservas por WhatsApp, y Perla, la recepcionista virtual.
+Sitio web de Bubble Tea House, Santa Cruz de la Sierra.
+
+| Página | Qué tiene |
+| --- | --- |
+| `/` | Portada 3D para deslizar sabores, llenado del vaso con el último sabor elegido, accesos a todo lo demás |
+| `/carta` | Las seis categorías con precios; cada una se enlaza con `/carta#cafe`, `/carta#comer`, etc. |
+| `/arma-el-tuyo` | Armador con el vaso en fotos por capas |
+| `/sabores/[id]` | Una página por sabor de temporada |
+| `/pedir` | Pedido, mesa o evento por WhatsApp; `?tipo=mesa` y `?tipo=evento` abren esa opción |
+| `/nosotros`, `/visitanos` | La casa, horarios, mapa y preguntas frecuentes |
+
+Perla, la recepcionista virtual, y el pedido acompañan en todas las páginas.
 
 Next.js, Three.js, GSAP (ScrollTrigger, SplitText) y Lenis.
 
@@ -23,7 +34,9 @@ npm run dev
 | Texto del mensaje de WhatsApp | `src/lib/whatsapp.ts` |
 | Colores y tipografía | `src/app/globals.css` |
 
-Perla lee la carta de `data.ts`: al cambiar un precio ahí, cambia en todo el sitio. El horario que se lee en la sección Visita y el de los datos para Google (`src/app/layout.tsx`) se editan aparte.
+Perla lee la carta de `data.ts`: al cambiar un precio ahí, cambia en todo el sitio. El horario que se lee en Visitanos y el de los datos para Google (`src/app/layout.tsx`) se editan aparte.
+
+Para sumar un sabor de temporada hacen falta tres imágenes en `public/img`: el vaso recortado (`cup-…`), las frutas (`fx-…`) y la columna de ingredientes (`columna-<id>.webp`, 700 × 1298). Las capas del armador están en `public/img/vaso`, todas de 644 × 1180 para que calcen una sobre otra.
 
 ## Perla
 

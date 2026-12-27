@@ -11,6 +11,9 @@ type Store = {
   setKind: (k: Kind) => void;
   chat: boolean;
   setChat: (v: boolean) => void;
+  /** Último sabor en el que se detuvo la portada */
+  flavour: number;
+  setFlavour: (n: number) => void;
 };
 
 const Ctx = createContext<Store | null>(null);
@@ -21,6 +24,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [loaded, setLoaded] = useState(false);
   const [kind, setKind] = useState<Kind>("pedido");
   const [chat, setChat] = useState(false);
+  const [flavour, setFlavour] = useState(0);
 
   useEffect(() => {
     try {
@@ -42,7 +46,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setItems((xs) => (qty <= 0 ? xs.filter((x) => x.key !== key) : xs.map((x) => (x.key === key ? { ...x, qty: Math.min(qty, 30) } : x))));
   }, []);
 
-  const value = useMemo(() => ({ items, count: items.reduce((a, i) => a + i.qty, 0), add, setQty, kind, setKind, chat, setChat }), [items, add, setQty, kind, chat]);
+  const value = useMemo(() => ({ items, count: items.reduce((a, i) => a + i.qty, 0), add, setQty, kind, setKind, chat, setChat, flavour, setFlavour }), [items, add, setQty, kind, chat, flavour]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

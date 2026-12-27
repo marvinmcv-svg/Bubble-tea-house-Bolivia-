@@ -2,6 +2,7 @@ import "@fontsource/caveat-brush/400.css";
 import "@fontsource-variable/albert-sans";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
+import Shell from "@/components/Shell";
 import { site } from "@/lib/data";
 
 const url = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
@@ -10,7 +11,7 @@ const description = "La casa del bubble tea en Santa Cruz: té natural, fruta cr
 
 export const metadata: Metadata = {
   metadataBase: new URL(url),
-  title,
+  title: { default: title, template: `%s | ${site.name}` },
   description,
   alternates: { canonical: "/" },
   openGraph: { title, description, url: "/", siteName: site.name, locale: "es_BO", type: "website", images: [{ url: "/img/og.jpg", width: 1200, height: 630, alt: "Bubble Tea House, Santa Cruz" }] },
@@ -37,7 +38,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es-BO">
       <body>
-        {children}
+        <Shell>{children}</Shell>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       </body>
     </html>

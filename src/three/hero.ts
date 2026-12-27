@@ -7,7 +7,7 @@ const PX = 100; // píxeles por unidad en z = 0
 const CAM = 13;
 
 type Pearl = { mesh: THREE.Mesh; home: THREE.Vector3; vel: THREE.Vector3; seed: number };
-type Actor = { group: THREE.Group; cup: THREE.Mesh; props: THREE.Mesh[] };
+type Actor = { f: Flavour; group: THREE.Group; cup: THREE.Mesh; props: THREE.Mesh[]; pearl: THREE.Color };
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
@@ -21,6 +21,12 @@ function curvedPlane() {
 
 export class HeroScene {
   scroll = 0;
+  /** Posición del carrusel: 1.4 es estar a medio camino entre el sabor 1 y el 2. Da la vuelta sin fin. */
+  pos = 0;
+  private lastPos = 0;
+  private intro = 1;
+  private dead = false;
+  private actors: (Actor | null)[] = [];
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(40, 1, 0.1, 60);
@@ -30,7 +36,6 @@ export class HeroScene {
   private pearlMat = new THREE.MeshPhysicalMaterial({ roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.05 });
   private cupGeo = curvedPlane();
   private flatGeo = new THREE.PlaneGeometry(1, 1);
-  private actor: Actor | null = null;
   private slotBox = { x: 0, y: 0, w: 4, h: 6 };
   private size = { w: 14, h: 9 };
   private pointer = new THREE.Vector2(0, 0);
@@ -38,8 +43,6 @@ export class HeroScene {
   private clock = 0;
   private last = 0;
   private raf = 0;
-  private token = 0;
-  private world!: Flavour;
   private observer: ResizeObserver;
 
   constructor(private canvas: HTMLCanvasElement, private host: HTMLElement, private slot: HTMLElement) {
@@ -80,10 +83,6 @@ export class HeroScene {
     return t;
   }
 
-  preload(all: Flavour[]) {
-    return Promise.all(all.flatMap((f) => [f.cup, ...f.props.map((p) => p.src)]).map((s) => this.texture(s)));
-  }
-
   private resize() {
     const r = this.host.getBoundingClientRect();
     const s = this.slot.getBoundingClientRect();
@@ -109,14 +108,15 @@ export class HeroScene {
       p.mesh.scale.setScalar(h * (front ? rand(0.028, 0.045) : rand(0.022, 0.05)));
       if (!p.mesh.position.lengthSq()) p.mesh.position.set(x, y, p.home.z);
     });
-    if (this.actor && this.world) this.place(this.actor, this.world);
+    this.actors.forEach((a) => a && this.place(a));
   }
 
-  private place(a: Actor, f: Flavour) {
+  private place(a: Actor) {
+    const f = a.f;
     const { x, y, w, h } = this.slotBox;
     const ch = Math.min(h, w / f.ratio);
     a.group.position.set(x, y, 0);
-    a.cup.scale.set(ch * f.ratio, ch, 1);
+    a.cup.userData = { w: ch * f.ratio, h: ch };
     const unit = Math.min(this.size.h, this.size.w * 1.02);
     a.props.forEach((m, i) => {
       const p = f.props[i];
@@ -140,40 +140,24 @@ export class HeroScene {
     const props = propT.map((t) => new THREE.Mesh(this.flatGeo, mat(t)));
     cup.renderOrder = 2;
     group.add(cup, ...props);
-    return { group, cup, props };
+    return { f, group, cup, props, pearl: new THREE.Color(f.pearl) };
   }
 
-  private drop(a: Actor) {
-    this.scene.remove(a.group);
-    [a.cup, ...a.props].forEach((m) => (m.material as THREE.Material).dispose());
-  }
-
-  async go(f: Flavour, dir: 1 | -1, first = false) {
-    const token = ++this.token;
-    const next = await this.build(f);
-    if (token !== this.token) return;
-    const prev = this.actor;
-    this.actor = next;
-    this.world = f;
-    this.place(next, f);
-    this.scene.add(next.group);
-
-    const span = this.size.w * 0.75;
-    if (prev) {
-      gsap.killTweensOf([prev.cup.position, prev.cup.rotation, ...prev.props.map((p) => p.position)]);
-      gsap.to(prev.cup.position, { x: -dir * span, y: -0.6, duration: 0.6, ease: "power3.in", onComplete: () => this.drop(prev) });
-      gsap.to(prev.cup.rotation, { z: dir * 0.5, y: -dir * 0.9, duration: 0.6, ease: "power3.in" });
-      prev.props.forEach((m) => gsap.to(m.position, { x: m.userData.home.x + m.userData.home.side * 5, duration: 0.5, ease: "power2.in" }));
-    }
-    const delay = prev ? 0.24 : 0;
-    if (first) gsap.from(next.cup.position, { y: this.size.h * 0.95, duration: 1.3, ease: "expo.out" });
-    else gsap.from(next.cup.position, { x: dir * span, y: -0.6, duration: 1.15, delay, ease: "expo.out" });
-    gsap.from(next.cup.rotation, { z: first ? 0.25 : -dir * 0.55, y: dir * 1.1, duration: 1.4, delay, ease: "expo.out" });
-    next.props.forEach((m, i) => gsap.from(m.position, { x: m.userData.home.x + m.userData.home.side * 5, duration: 1.2, delay: delay + 0.12 + i * 0.08, ease: "expo.out" }));
-
-    const c = new THREE.Color(f.pearl);
-    gsap.to(this.pearlMat.color, { r: c.r, g: c.g, b: c.b, duration: first ? 0 : 0.7 });
-    this.pearls.forEach((p) => p.vel.add(new THREE.Vector3(-dir * rand(4, 11), rand(-3, 9), rand(-1, 1))));
+  /** Carga primero el sabor visible y después el resto. */
+  async load(all: Flavour[], first: number, ready: () => void) {
+    this.actors = all.map(() => null);
+    const add = async (i: number) => {
+      const a = await this.build(all[i]);
+      if (this.dead) return;
+      this.actors[i] = a;
+      this.place(a);
+      this.scene.add(a.group);
+    };
+    await add(first);
+    if (this.dead) return;
+    ready();
+    gsap.to(this, { intro: 0, duration: 1.4, ease: "expo.out" });
+    await Promise.allSettled(all.map((_, i) => (i === first ? null : add(i))));
   }
 
   point(nx: number, ny: number) {
@@ -205,14 +189,33 @@ export class HeroScene {
     const px = (this.look.x * this.size.w) / 2;
     const py = (this.look.y * this.size.h) / 2;
 
-    if (this.actor) {
-      const g = this.actor.group;
+    const n = this.actors.length || 1;
+    const span = this.size.w * 0.78;
+    this.actors.forEach((a, i) => {
+      if (!a) return;
+      const o = THREE.MathUtils.euclideanModulo(i - this.pos + n / 2, n) - n / 2;
+      const d = Math.abs(o);
+      a.group.visible = d < 1;
+      if (!a.group.visible) return;
+      const g = a.group;
       g.rotation.set(-this.look.y * 0.1, this.look.x * 0.22, Math.sin(t * 0.8) * 0.018 - s * 0.22);
       g.position.y = this.slotBox.y + Math.sin(t * 1.1) * 0.07 + s * this.size.h * 0.22;
-      this.actor.props.forEach((m, i) => {
-        m.position.y = m.userData.home.y + Math.sin(t * 0.7 + i * 2) * 0.1 + s * this.size.h * (0.35 + i * 0.25);
+      a.cup.position.set(o * span, -d * 0.7 + this.intro * this.size.h * 0.95, 0);
+      a.cup.rotation.set(0, o * 0.9, -o * 0.42 + this.intro * 0.25);
+      const k = 1 - d * 0.22;
+      a.cup.scale.set(a.cup.userData.w * k, a.cup.userData.h * k, 1);
+      const out = Math.max(d, this.intro);
+      a.props.forEach((m, j) => {
+        m.position.x = m.userData.home.x + m.userData.home.side * out * this.size.w * 0.55;
+        m.position.y = m.userData.home.y + Math.sin(t * 0.7 + j * 2) * 0.1 + s * this.size.h * (0.35 + j * 0.25);
       });
-    }
+    });
+    const near = this.actors[THREE.MathUtils.euclideanModulo(Math.round(this.pos), n)];
+    if (near) this.pearlMat.color.lerp(near.pearl, 1 - Math.exp(-9 * dt));
+    // Las perlas acusan el tirón del carrusel.
+    const pull = THREE.MathUtils.clamp(this.pos - this.lastPos, -0.12, 0.12);
+    this.lastPos = this.pos;
+    if (Math.abs(pull) > 0.0005) this.pearls.forEach((p, i) => { p.vel.x -= pull * (26 + (p.seed % 22)); p.vel.y += pull * ((i % 5) - 2) * 9; });
     for (const p of this.pearls) {
       const m = p.mesh.position;
       const tx = p.home.x + Math.sin(t * 0.5 + p.seed) * 0.16 + this.look.x * p.home.z * 0.2;
@@ -231,10 +234,11 @@ export class HeroScene {
   }
 
   dispose() {
-    this.token++;
+    this.dead = true;
+    gsap.killTweensOf(this);
     this.stop();
     this.observer.disconnect();
-    if (this.actor) this.drop(this.actor);
+    this.actors.forEach((a) => a && [a.cup, ...a.props].forEach((m) => (m.material as THREE.Material).dispose()));
     this.textures.forEach((t) => t.then((x) => x.dispose(), () => {}));
     this.pearls[0]?.mesh.geometry.dispose();
     this.cupGeo.dispose();

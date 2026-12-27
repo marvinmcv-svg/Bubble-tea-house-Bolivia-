@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { nextOpenDays, slotsFor } from "@/lib/horario";
 import { useStore } from "@/lib/store";
 import { composeMessage, totalLabel, waLink, type Kind } from "@/lib/whatsapp";
-import Drip from "./Drip";
 import { Cup, Minus, Party, Plus, Table, Whatsapp } from "./Icons";
 
 const kinds: [Kind, string, typeof Cup][] = [["pedido", "Pedido para recoger", Cup], ["mesa", "Reservar mesa", Table], ["evento", "Cumple o evento", Party]];
@@ -42,6 +41,12 @@ export default function Pedir() {
     setTried(false);
     setPeople(k === "evento" ? 15 : 2);
   };
+  // Los accesos de otras páginas llegan con ?tipo=mesa o ?tipo=evento.
+  useEffect(() => {
+    const k = new URLSearchParams(location.search).get("tipo");
+    if (k === "mesa" || k === "evento" || k === "pedido") choose(k);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (bad) {
@@ -57,9 +62,8 @@ export default function Pedir() {
 
   return (
     <section id="pedir" className="pedir">
-      <Drip color="var(--mist)" />
       <div className="wrap">
-        <h2>Pedí o reservá en un mensaje</h2>
+        <h1>Pedí o reservá en un mensaje</h1>
         <form ref={form} className="pedir-grid" onSubmit={submit} noValidate>
           <div className="pedir-form">
             <fieldset className="kinds">
@@ -90,7 +94,7 @@ export default function Pedir() {
                     <p className="cart-total">Total estimado <strong>{totalLabel(items)}</strong></p>
                   </>
                 ) : (
-                  <p className="empty">Todavía no sumaste nada. <a className="link" href="#carta">Elegí de la carta</a> o <a className="link" href="#arma">armá el tuyo</a>.</p>
+                  <p className="empty">Todavía no sumaste nada. <a className="link" href="/carta">Elegí de la carta</a> o <a className="link" href="/arma-el-tuyo">armá el tuyo</a>.</p>
                 )}
                 {err("items")}
               </div>
