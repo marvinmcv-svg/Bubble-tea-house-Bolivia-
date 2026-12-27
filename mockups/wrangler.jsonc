@@ -1,0 +1,6 @@
+{
+  // Galería de maquetas: solo archivos estáticos, separada del sitio en vivo.
+  "name": "bubble-tea-house-mockups",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}

@@ -58,3 +58,7 @@ NEXT_PUBLIC_SITE_URL=https://bubble-tea-house.marvinmcv.workers.dev npm run depl
 Al sumar un dominio propio, cambiá `NEXT_PUBLIC_SITE_URL` y volvé a publicar: de ahí salen el sitemap y las tarjetas al compartir. `ANTHROPIC_API_KEY` se carga como secreto del Worker `bubble-tea-house` en el panel de Cloudflare.
 
 `npm run build:vinext` y `npm run start:vinext` prueban en local el mismo entorno de Cloudflare.
+
+## Maquetas
+
+`mockups/` tiene diez propuestas de portada y su galería, publicadas aparte del sitio en https://bubble-tea-house-mockups.marvinmcv.workers.dev. Usan los datos de `src/lib/data.ts` y las fotos de `public/`. `node mockups/build.mjs` arma `mockups/dist`; se publica con `wrangler deploy` desde `mockups/`.
