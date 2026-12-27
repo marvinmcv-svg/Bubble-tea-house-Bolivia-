@@ -162,21 +162,24 @@ export default function Hero() {
     const noDrag = (e: DragEvent) => e.preventDefault();
 
     // Trackpad y rueda horizontal: un sabor por gesto
-    let from: number | null = null;
+    // El gesto se corta por la hora de los eventos, no por el temporizador: en equipos lentos llegan tarde.
+    let from = 0;
+    let stamp = -1e4;
     let idle = 0;
     const wheel = (e: WheelEvent) => {
       const dx = e.deltaX || (e.shiftKey ? e.deltaY : 0);
       if (Math.abs(dx) <= Math.abs(e.shiftKey ? 0 : e.deltaY)) return;
       e.preventDefault();
       e.stopPropagation();
-      if (from === null) { gsap.killTweensOf(r); from = Math.round(r.pos); setUsed(true); }
+      gsap.killTweensOf(r);
+      if (e.timeStamp - stamp > 300) { from = Math.round(r.pos); setUsed(true); }
+      stamp = e.timeStamp;
       r.pos = gsap.utils.clamp(from - 1, from + 1, r.pos + dx / width());
       draw();
       clearTimeout(idle);
       idle = window.setTimeout(() => {
-        const d = r.pos - from!;
-        settle(from! + (Math.abs(d) > 0.12 ? Math.sign(d) : 0));
-        from = null;
+        const d = r.pos - from;
+        settle(from + (Math.abs(d) > 0.08 ? Math.sign(d) : 0));
       }, 170);
     };
     const key = (e: KeyboardEvent) => {
