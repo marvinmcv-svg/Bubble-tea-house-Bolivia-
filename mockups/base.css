@@ -13,6 +13,8 @@
 @font-face{font-family:Kalam;src:url(fonts/kalam.woff2);font-weight:700;font-display:swap}
 @font-face{font-family:Fraunces;src:url(fonts/fraunces.woff2);font-weight:100 900;font-display:swap}
 @font-face{font-family:"Caveat Brush";src:url(fonts/caveat.woff2);font-display:swap}
+@font-face{font-family:Anybody;src:url(fonts/anybody.woff2);font-weight:100 900;font-stretch:50% 150%;font-display:swap}
+@font-face{font-family:Modak;src:url(fonts/modak.woff2);font-display:swap}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;overflow-x:clip}
 body{margin:0;overflow-x:clip;-webkit-font-smoothing:antialiased;line-height:1.5}
